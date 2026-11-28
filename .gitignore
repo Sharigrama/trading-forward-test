@@ -1,0 +1,18 @@
+# Never published: secrets, databases, logs, local test pages
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.db
+*.sqlite
+*.log
+*.pickle
+*.tmp
+*.bak*
+__pycache__/
+dbg.html
+frame.html
+.DS_Store
+Thumbs.db
+desktop.ini
