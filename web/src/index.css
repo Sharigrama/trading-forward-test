@@ -106,7 +106,8 @@
 }
 
 /* ------------------------------------------------------------------ base */
-html { -webkit-text-size-adjust: 100%; }
+/* the strategy page swipes sideways: the browser's own back/forward overscroll gesture must not take it */
+html, body { -webkit-text-size-adjust: 100%; overscroll-behavior-x: none; }
 body {
   background: var(--background);
   color: var(--foreground);
