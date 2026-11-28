@@ -16,3 +16,7 @@ frame.html
 .DS_Store
 Thumbs.db
 desktop.ini
+# the site's build: made by GitHub Actions, never committed
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo

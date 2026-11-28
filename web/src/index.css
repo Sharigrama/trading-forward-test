@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "@fontsource-variable/heebo";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ tokens (light, then dark) */
+:root {
+  --background: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --foreground: #0f1729;
+  --muted: #5b6478;
+  --faint: #8a91a1;
+  --border: rgba(15, 23, 41, 0.09);
+  --ring: #3b6fe0;
+  --primary: #2a63d6;
+  --primary-soft: rgba(42, 99, 214, 0.1);
+  --gain: #067a46;
+  --gain-soft: rgba(6, 122, 70, 0.1);
+  --loss: #c8312f;
+  --loss-soft: rgba(200, 49, 47, 0.09);
+  --warn: #a35f00;
+  --warn-soft: rgba(237, 161, 0, 0.14);
+  --grid: #e3e5ea;
+  --axis: #c4c8d0;
+  /* chart series (validated categorical order, light steps) */
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --bench-spy: #6b7280; --bench-qqq: #a1a1aa;
+  --heat-pos: 6, 122, 70; --heat-neg: 200, 49, 47;
+  --shadow: 0 1px 2px rgba(15, 23, 41, 0.05), 0 4px 16px -6px rgba(15, 23, 41, 0.08);
+  color-scheme: light;
+}
+.dark {
+  --background: #0a0c11;
+  --surface: #12151c;
+  --surface-2: #191d26;
+  --foreground: #e9ecf2;
+  --muted: #9aa3b5;
+  --faint: #6b7385;
+  --border: rgba(255, 255, 255, 0.075);
+  --ring: #6d95ff;
+  --primary: #7b9dff;
+  --primary-soft: rgba(123, 157, 255, 0.13);
+  --gain: #3ddc97;
+  --gain-soft: rgba(61, 220, 151, 0.12);
+  --loss: #ff7070;
+  --loss-soft: rgba(255, 112, 112, 0.12);
+  --warn: #f5b942;
+  --warn-soft: rgba(245, 185, 66, 0.13);
+  --grid: #20242e;
+  --axis: #343a47;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
+  --bench-spy: #9ca3af; --bench-qqq: #6b7280;
+  --heat-pos: 61, 220, 151; --heat-neg: 255, 112, 112;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Heebo Variable", "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --radius-card: 1.1rem;
+  --shadow-card: var(--shadow);
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.3s ease-out both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+.slide-from-left { animation: slide-in-left 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.slide-from-right { animation: slide-in-right 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ------------------------------------------------------------------ base */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+::selection { background: var(--primary-soft); }
+.tnum { font-variant-numeric: tabular-nums; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+
+/* Recharts chrome follows the tokens */
+.recharts-cartesian-grid line { stroke: var(--grid); }
+.recharts-cartesian-axis-tick text { fill: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.recharts-cartesian-axis-line { stroke: var(--axis); }
+.recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
+
+/* ------------------------------------------------------------------ the archived reports (HTML from the engine's reports) */
+.report h2 { font-size: 1.2rem; font-weight: 700; margin: 0 0 0.75rem; }
+.report h3 { font-size: 1.05rem; font-weight: 700; margin: 1.6rem 0 0.6rem; }
+.report h4, .report h5 { font-size: 0.95rem; font-weight: 600; margin: 1.2rem 0 0.5rem; color: var(--muted); }
+.report p { margin: 0.5rem 0; line-height: 1.7; color: var(--muted); font-size: 0.92rem; }
+.report p b { color: var(--foreground); }
+.report ul { margin: 0.4rem 0; padding-inline-start: 1.1rem; list-style: disc; color: var(--muted); font-size: 0.9rem; }
+.report code { font-size: 0.85em; background: var(--surface-2); padding: 0 0.3em; border-radius: 4px; }
+.report .tw { overflow-x: auto; margin: 0.6rem 0 1rem; border: 1px solid var(--border); border-radius: 0.8rem; }
+.report table { border-collapse: collapse; width: 100%; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.report th { background: var(--surface-2); color: var(--muted); font-weight: 600; text-align: start; white-space: nowrap; }
+.report th, .report td { padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.report tr:last-child td { border-bottom: 0; }

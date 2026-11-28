@@ -1,0 +1,252 @@
+// The shapes of the JSON files export.py writes (data/summary.json, data/s/<name>.json, data/feed.json, ...)
+
+export type Kind = "intraday" | "swing";
+
+export interface Row {
+  name: string;
+  label: string;
+  kind: Kind;
+  start: string;
+  n_days: number;
+  spy_same: number | null;
+  qqq_same: number | null;
+  side: string | null;
+  one_liner: string | null;
+  n: number;
+  pnl: number;
+  ret_pct: number;
+  win_pct: number | null;
+  pf: number | null;
+  pf_inf: boolean;
+  max_dd: number;
+  max_dd_pct: number;
+  avg_r: number | null;
+  total_r: number;
+  verdict: string;
+  open: number;
+  long: number;
+  short: number;
+  curve: (number | null)[];
+}
+
+export interface Summary {
+  updated_utc: string;
+  updated_il: string;
+  last_day: string;
+  start: string;
+  swing_start: string;
+  n_days: number;
+  n_strategies: number;
+  cfg: {
+    capital: number;
+    budget: number;
+    risk: number;
+    commission: number;
+    max_shares: number;
+    margin: number;
+    margin_intraday: number;
+    paper: boolean;
+  };
+  account: {
+    equity: number | null;
+    ret_pct: number | null;
+    cash: number | null;
+    open_positions: number;
+    books_net: number;
+    books_ret_pct: number;
+    commissions: number;
+    trades: number;
+    unreal: number;
+  };
+  bench: { SPY?: number; QQQ?: number };
+  curve: { dates: string[]; account: (number | null)[]; SPY: (number | null)[]; QQQ: (number | null)[] };
+  rows: Row[];
+  info_stale: string[];
+}
+
+export interface Trade {
+  id: number;
+  d: string;
+  t_in: string;
+  d_out: string;
+  t_out: string;
+  sym: string;
+  dir: number;
+  qty: number;
+  px_in: number;
+  px_out: number;
+  stop: number | null;
+  target: number | null;
+  gross: number;
+  comm: number;
+  net: number;
+  r: number | null;
+  r_g: number | null;
+  risk: number | null;
+  reason: string;
+  mins: number | null;
+  sess: number | null;
+  sized: string;
+  late: boolean;
+  leg: string | null;
+}
+
+export interface Agg {
+  n: number;
+  pnl: number;
+  win_pct: number | null;
+  avg_r: number | null;
+  label?: string;
+}
+
+export interface Stats {
+  n: number;
+  pnl: number;
+  ret_pct: number;
+  total_r: number;
+  avg_r: number | null;
+  avg_r_gross: number | null;
+  sd_r: number | null;
+  t: number | null;
+  win_pct: number | null;
+  pf: number | null;
+  pf_inf: boolean;
+  max_dd: number;
+  max_dd_pct: number;
+  long: number;
+  short: number;
+  commissions: number;
+  slippage: number;
+  exposure: number;
+  open: number;
+  verdict: string;
+  n_shrunk: number;
+  pct_shrunk: number | null;
+  n_cap_missed: number;
+  missed: number;
+  missed_money: number;
+  missed_system: number;
+  skip_rule: number;
+  bt_pnl: number;
+  bt_n: number;
+  gap_through: number;
+  days_in: number;
+  weeks_up: number;
+  weeks_down: number;
+  n_need: number | null;
+}
+
+export interface Extra {
+  avg_win: number | null;
+  avg_loss: number | null;
+  best: number | null;
+  worst: number | null;
+  expectancy: number | null;
+  payoff: number | null;
+  streaks: { max_win: number; max_loss: number; current: number };
+  max_gross: number;
+  cap_x: number;
+  max_margin_x: number;
+  gross_total: number;
+  unreal: number;
+}
+
+export interface OpenPos {
+  sym: string;
+  dir: number;
+  qty: number;
+  px_in: number;
+  d: string;
+  stop: number | null;
+  target: number | null;
+  last: number | null;
+  last_d: string | null;
+  unreal: number | null;
+}
+
+export interface StrategyDoc {
+  name: string;
+  label: string;
+  kind: Kind;
+  variant: string;
+  start: string;
+  base: string | null;
+  info: {
+    one_liner: string | null;
+    idea: string | null;
+    entry: string[] | null;
+    exit: string[] | null;
+    side: string | null;
+    timeframe: string | null;
+    universe: string | null;
+  };
+  info_ok: boolean;
+  risk: string[];
+  stats: Stats;
+  extra: Extra;
+  curve: {
+    dates: string[];
+    pnl: number[];
+    pct: number[];
+    dd: number[];
+    dd_pct: number[];
+    SPY: (number | null)[];
+    QQQ: (number | null)[];
+  };
+  sides: { long?: Agg; short?: Agg };
+  weekdays: Agg[];
+  symbols: Agg[];
+  holds: Agg[];
+  r_hist: { label: string; n: number }[];
+  daily: { d: string; pnl: number; pct: number; n: number }[];
+  weeks: { week: string; pnl: number; pct: number; n: number }[];
+  open: OpenPos[];
+  trades: Trade[];
+}
+
+export interface FeedStrat {
+  name: string;
+  label: string;
+  n: number;
+  pnl: number;
+}
+export interface FeedTrade {
+  strategy: string;
+  label: string;
+  sym: string;
+  dir: number;
+  net: number;
+  r: number | null;
+}
+export interface FeedItem {
+  kind: "daily" | "weekly";
+  id: string;
+  day: string;
+  day_no?: number;
+  week_start?: string;
+  n_sessions?: number;
+  complete?: boolean;
+  report: string | null;
+  pnl: number;
+  n: number;
+  wins: number;
+  n_strats: number;
+  acct: number | null;
+  acct_pct: number | null;
+  equity: number | null;
+  SPY: number | null;
+  QQQ: number | null;
+  best: FeedStrat | null;
+  worst: FeedStrat | null;
+  best_trade: FeedTrade | null;
+  worst_trade: FeedTrade | null;
+  strats: FeedStrat[];
+}
+
+export interface ReportIndex {
+  reports: { id: string; kind: "daily" | "weekly"; day: string; title: string }[];
+}
+
+export interface SiteConfig {
+  status_badges: boolean;
+}
