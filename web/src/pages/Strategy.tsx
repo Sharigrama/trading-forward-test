@@ -21,7 +21,7 @@ import type { AppData } from "@/App";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Delta, Empty, InfoTip, KindBadge, MoneyPct, Num, SampleN, SectionTitle, Segmented, Skeleton, StatusBadge } from "@/components/bits";
+import { ApproxBadge, Delta, Empty, InfoTip, KindBadge, MoneyPct, Num, SampleN, SectionTitle, Segmented, Skeleton, StatusBadge } from "@/components/bits";
 import { Page, UpdatedBar } from "@/components/layout";
 import { CountBars, DivergingBars, Heatmap } from "@/components/bars";
 import { DrawdownChart, PctLineChart, type SeriesDef } from "@/components/lazy";
@@ -620,6 +620,7 @@ export default function StrategyPage({ data, name, tab }: { data: AppData; name:
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{row.label}</h1>
               <KindBadge kind={row.kind} />
+              <ApproxBadge f={row.fidelity} />
               {status && <StatusBadge s={status} />}
             </div>
             <p className="mt-1.5 text-[0.88rem] leading-relaxed text-muted">{row.one_liner}</p>

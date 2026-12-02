@@ -27,6 +27,22 @@ export interface Row {
   long: number;
   short: number;
   curve: (number | null)[];
+  fidelity?: Fidelity | null;
+}
+
+/** "full": the signals do not depend on IEX's partial volume; "approx": they do. */
+export interface Fidelity {
+  class: "full" | "approx";
+  why: string;
+}
+
+export interface EarningsStatus {
+  day: string;
+  mode: "av" | "av_cache" | "sec_projection" | string;
+  av_day: string | null;
+  symbols: number | null;
+  gaps: [string, string][];
+  backup: { day: string; mode: string }[];
 }
 
 export interface Summary {
@@ -64,6 +80,7 @@ export interface Summary {
   info_stale: string[];
   phase?: PhaseMeta;
   alerts?: Alert[];
+  earnings?: EarningsStatus | null;
 }
 
 /** One phase of the forward test (data/phases.json; each phase has its own data/<id>/ folder). */
@@ -219,6 +236,7 @@ export interface StrategyDoc {
     universe: string | null;
   };
   info_ok: boolean;
+  fidelity?: Fidelity | null;
   risk: string[];
   stats: Stats;
   extra: Extra;

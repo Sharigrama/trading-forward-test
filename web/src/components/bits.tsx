@@ -4,6 +4,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Badge } from "@/components/ui/badge";
 import { cn, tone } from "@/lib/utils";
 import { money, pct } from "@/lib/format";
+import { gloss } from "@/lib/glossary";
+import type { Fidelity } from "@/lib/types";
 import type { Status } from "@/lib/status";
 import { STATUS_TEXT } from "@/lib/status";
 
@@ -93,6 +95,38 @@ export function StatusBadge({ s, small }: { s: Status | undefined; small?: boole
 
 export function KindBadge({ kind }: { kind: "intraday" | "swing" }) {
   return <Badge variant="outline">{kind === "swing" ? "סווינג" : "תוך-יומי"}</Badge>;
+}
+
+/** "מקורב" with its ⓘ: shown only on strategies whose signals rest on partial volume. */
+export function ApproxBadge({ f, small }: { f: Fidelity | null | undefined; small?: boolean }) {
+  const [open, setOpen] = React.useState(false);
+  if (!f || f.class !== "approx") return null;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="מקורב: הסבר"
+          onClick={(e) => {
+            // the badge sits inside a card that is a link: a tap opens the explanation, not the strategy
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen((o) => !o);
+          }}
+          className="inline-flex cursor-pointer items-center rounded-full"
+        >
+          <Badge variant="warn" className={small ? "px-1.5 text-[0.65rem]" : undefined}>
+            מקורב
+            <Info className="h-3 w-3" strokeWidth={2.2} />
+          </Badge>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent onClick={(e) => e.stopPropagation()}>
+        <p>{gloss("approx")}</p>
+        <p className="mt-2 text-muted">{f.why}</p>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 export function SectionTitle({ children, info, n, right }: { children: React.ReactNode; info?: string; n?: number; right?: React.ReactNode }) {

@@ -2,7 +2,7 @@ import * as React from "react";
 import { Check, GitCompareArrows, Plus, Trophy, X } from "lucide-react";
 import type { AppData } from "@/App";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Empty, InfoTip, KindBadge, Num } from "@/components/bits";
+import { ApproxBadge, Empty, InfoTip, KindBadge, Num } from "@/components/bits";
 import { Page, UpdatedBar } from "@/components/layout";
 import { PctLineChart, type SeriesDef } from "@/components/lazy";
 import { useStrategies } from "@/lib/data";
@@ -212,6 +212,7 @@ export default function Compare({ data, picks }: { data: AppData; picks: string[
                         </span>
                         <span className="mt-1 block">
                           <KindBadge kind={r.kind} />
+                          <ApproxBadge f={r.fidelity} small />
                         </span>
                       </th>
                     ))}

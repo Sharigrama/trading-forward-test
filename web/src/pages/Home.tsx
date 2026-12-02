@@ -2,7 +2,7 @@ import * as React from "react";
 import { AlertTriangle, ArrowUpDown, CalendarDays, ChevronLeft, Layers, Wallet } from "lucide-react";
 import type { AppData } from "@/App";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Delta, InfoTip, KindBadge, MoneyPct, Num, SampleN, Segmented, StatusBadge } from "@/components/bits";
+import { ApproxBadge, Delta, InfoTip, KindBadge, MoneyPct, Num, SampleN, Segmented, StatusBadge } from "@/components/bits";
 import { Page, UpdatedBar } from "@/components/layout";
 import { PctLineChart, type SeriesDef } from "@/components/lazy";
 import { Sparkline } from "@/components/spark";
@@ -282,6 +282,7 @@ function StrategyCard({ r, status, i }: { r: Row; status?: Status; i: number }) 
             <div className="flex flex-wrap items-center gap-1.5">
               <h3 className="text-[0.95rem] font-bold leading-snug">{r.label}</h3>
               {status && <StatusBadge s={status} small />}
+              <ApproxBadge f={r.fidelity} small />
             </div>
             <p className="mt-1 line-clamp-2 text-[0.78rem] leading-relaxed text-muted">{r.one_liner}</p>
           </div>
@@ -321,6 +322,36 @@ function StrategyCard({ r, status, i }: { r: Row; status?: Status; i: number }) 
   );
 }
 
+/** The earnings calendar: shown only when it needs attention (a backup in use, or stocks with no date). */
+function EarningsNote({ s }: { s: Summary }) {
+  const e = s.earnings;
+  if (!e) return null;
+  const now = e.mode !== "av";
+  if (!now && !e.backup.length) return null;
+  return (
+    <Card className={cn("animate-rise", now ? "border-warn/40" : "")}>
+      <CardHeader className="pb-2">
+        <CardTitle className="flex items-center gap-2 text-[0.95rem]">
+          <AlertTriangle className={cn("h-4 w-4", now ? "text-warn" : "text-muted")} />
+          לוח הדוחות הרבעוניים
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-1.5 text-[0.82rem]">
+        {now && (
+          <p className="font-medium text-warn">
+            Alpha Vantage לא ענתה ב-<Num>{dayFull(e.day)}</Num>. התאריכים עכשיו מגיעים מגיבוי (
+            {e.mode === "av_cache" ? "הלוח האחרון שנשמר" : "הערכה לפי הדוח של לפני שנה"}).
+          </p>
+        )}
+        <p className="text-muted">
+          ימים עם גיבוי: {e.backup.map((b) => dayFull(b.day)).join(", ")}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+type Fid = "all" | "full";
 type Filter = "all" | "intraday" | "swing";
 type Sort = "ret" | "n" | "orig";
 
@@ -342,14 +373,18 @@ function writePref(k: string, v: string) {
 export default function Home({ data }: { data: AppData }) {
   const { s, cfg } = data;
   const [filter, setFilter] = React.useState<Filter>(() => readPref("home.filter", "all"));
+  const [fid, setFid] = React.useState<Fid>(() => readPref("home.fid", "all"));
+  const hasFid = s.rows.some((r) => r.fidelity);
   const [sort, setSort] = React.useState<Sort>(() => readPref("home.sort", "ret"));
   const st = React.useMemo(() => (cfg.status_badges ? statuses(s.rows) : {}), [s, cfg]);
   const rows = React.useMemo(() => {
-    const xs = s.rows.filter((r) => filter === "all" || r.kind === filter);
+    const xs = s.rows.filter(
+      (r) => (filter === "all" || r.kind === filter) && (!hasFid || fid === "all" || r.fidelity?.class === "full"),
+    );
     if (sort === "ret") return [...xs].sort((a, b) => (b.n > 0 ? 1 : 0) - (a.n > 0 ? 1 : 0) || b.ret_pct - a.ret_pct);
     if (sort === "n") return [...xs].sort((a, b) => b.n - a.n);
     return xs;
-  }, [s, filter, sort]);
+  }, [s, filter, sort, fid, hasFid]);
   const sortLabel: Record<Sort, string> = { ret: "תשואה", n: "טריידים", orig: "סדר קבוע" };
   const nextSort: Record<Sort, Sort> = { ret: "n", n: "orig", orig: "ret" };
 
@@ -359,6 +394,7 @@ export default function Home({ data }: { data: AppData }) {
       <div className="space-y-4 sm:space-y-5">
         <Hero s={s} />
         <Alerts s={s} />
+        <EarningsNote s={s} />
         <CombinedChart s={s} />
         <section>
           <div className="mb-3 mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -369,7 +405,23 @@ export default function Home({ data }: { data: AppData }) {
                 <Num>{rows.length}</Num>
               </span>
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {hasFid && (
+                <div className="inline-flex items-center">
+                  <Segmented<Fid>
+                    value={fid}
+                    onChange={(v) => {
+                      setFid(v);
+                      writePref("home.fid", v);
+                    }}
+                    options={[
+                      { value: "all", label: "מלא + מקורב" },
+                      { value: "full", label: "רק מלא" },
+                    ]}
+                  />
+                  <InfoTip text={gloss("fidelity_filter")} />
+                </div>
+              )}
               <Segmented<Filter>
                 value={filter}
                 onChange={(v) => {
