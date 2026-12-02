@@ -62,6 +62,44 @@ export interface Summary {
   curve: { dates: string[]; account: (number | null)[]; SPY: (number | null)[]; QQQ: (number | null)[] };
   rows: Row[];
   info_stale: string[];
+  phase?: PhaseMeta;
+  alerts?: Alert[];
+}
+
+/** One phase of the forward test (data/phases.json; each phase has its own data/<id>/ folder). */
+export interface PhaseMeta {
+  n: number;
+  id: string;
+  label: string;
+  start: string;
+  min_end: string | null;
+  frozen: boolean;
+  end: string | null;
+  n_days?: number;
+  last_day?: string;
+  ret_pct?: number;
+}
+
+export interface PhasesDoc {
+  current: string;
+  phases: PhaseMeta[];
+}
+
+/** A trade held back for review (a fill far from the market) or a correction of the fill audit. */
+export interface Alert {
+  day: string;
+  strategy: string;
+  symbol: string;
+  kind: "price" | "corrected" | string;
+  open: boolean;
+  resolution: string | null;
+  detail: Record<string, unknown>;
+}
+
+export interface RulesDoc {
+  phase: number;
+  title: string;
+  sections: { title: string; items: string[] }[];
 }
 
 export interface Trade {

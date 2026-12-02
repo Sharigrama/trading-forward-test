@@ -28,7 +28,7 @@ export const MONTH_DAYS = 30;
 
 /** Calendar days since the start (the start day counts as day 1) to the last session. */
 export function testDays(s: Summary): number {
-  return daysBetween(s.start, s.last_day) + 1;
+  return Math.max(0, daysBetween(s.start, s.last_day) + 1);      // 0 before a phase's first session
 }
 
 export function sampleSmall(s: Summary): boolean {

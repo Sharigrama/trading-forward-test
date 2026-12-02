@@ -37,7 +37,7 @@ jobs:
           cp -r data web/dist/data
           cp config.json web/dist/config.json
           touch web/dist/.nojekyll
-          test -f web/dist/data/summary.json
+          test -f web/dist/data/phases.json
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { FeedItem, ReportIndex, SiteConfig, StrategyDoc, Summary } from "./types";
+import type { FeedItem, PhasesDoc, ReportIndex, RulesDoc, SiteConfig, StrategyDoc, Summary } from "./types";
 import { iso } from "./format";
 
 // The data files are pushed by the engine after every session. summary.json is always re-validated (no-cache);
@@ -7,6 +7,15 @@ import { iso } from "./format";
 
 const cache = new Map<string, Promise<unknown>>();
 let version = "";
+// Each phase of the test has its own folder (data/phase1, data/phase2): nothing of one is ever mixed into the other.
+let base = "data/phase2/";
+
+export function setPhase(id: string) {
+  base = `data/${id}/`;
+  version = "";
+}
+
+export const loadPhases = () => load<PhasesDoc>("data/phases.json", true);
 
 function load<T>(path: string, fresh = false): Promise<T> {
   const url = fresh ? `${path}?t=${Date.now()}` : `${path}?v=${encodeURIComponent(version)}`;
@@ -23,7 +32,7 @@ function load<T>(path: string, fresh = false): Promise<T> {
 }
 
 export function loadSummary(): Promise<Summary> {
-  return load<Summary>("data/summary.json", true).then((s) => {
+  return load<Summary>(`${base}summary.json`, true).then((s) => {
     version = s.updated_utc;
     for (const r of s.rows) r.label = iso(r.label);
     return s;
@@ -31,17 +40,18 @@ export function loadSummary(): Promise<Summary> {
 }
 
 export const loadStrategy = (name: string) =>
-  load<StrategyDoc>(`data/s/${name}.json`).then((d) => {
+  load<StrategyDoc>(`${base}s/${name}.json`).then((d) => {
     d.label = iso(d.label);
     return d;
   });
 export const loadFeed = () =>
-  load<{ items: FeedItem[] }>("data/feed.json").then((f) => {
+  load<{ items: FeedItem[] }>(`${base}feed.json`).then((f) => {
     for (const x of f.items) for (const o of [x.best, x.worst, x.best_trade, ...x.strats]) if (o) o.label = iso(o.label);
     return f;
   });
-export const loadReports = () => load<ReportIndex>("data/reports.json");
-export const loadReport = (id: string) => load<{ id: string; kind: string; day: string; html: string }>(`data/r/${id}.json`);
+export const loadReports = () => load<ReportIndex>(`${base}reports.json`);
+export const loadReport = (id: string) => load<{ id: string; kind: string; day: string; html: string }>(`${base}r/${id}.json`);
+export const loadRules = () => load<RulesDoc>(`${base}rules.json`);
 
 const DEFAULT_CONFIG: SiteConfig = { status_badges: false };
 export function loadConfig(): Promise<SiteConfig> {

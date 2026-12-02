@@ -1,12 +1,12 @@
 import * as React from "react";
-import { ArrowUpDown, CalendarDays, ChevronLeft, Layers, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowUpDown, CalendarDays, ChevronLeft, Layers, Wallet } from "lucide-react";
 import type { AppData } from "@/App";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Delta, InfoTip, KindBadge, MoneyPct, Num, SampleN, Segmented, StatusBadge } from "@/components/bits";
 import { Page, UpdatedBar } from "@/components/layout";
 import { PctLineChart, type SeriesDef } from "@/components/lazy";
 import { Sparkline } from "@/components/spark";
-import { addDays, dayFull, money, moneyPlain, pct } from "@/lib/format";
+import { addDays, dayFull, daysBetween, money, moneyPlain, pct } from "@/lib/format";
 import { gloss } from "@/lib/glossary";
 import { MONTH_DAYS, sampleSmall, statuses, testDays, type Status } from "@/lib/status";
 import type { Row, Summary } from "@/lib/types";
@@ -16,8 +16,11 @@ import { cn, tone } from "@/lib/utils";
 
 function Hero({ s }: { s: Summary }) {
   const days = testDays(s);
-  const prog = Math.min(1, days / MONTH_DAYS);
-  const goal = addDays(s.start, MONTH_DAYS - 1);
+  // a phase with a minimum end (phase 2: 15.1.2027) counts to it; else to a first month
+  const minEnd = s.phase?.min_end;
+  const total = minEnd ? daysBetween(s.start, minEnd) + 1 : MONTH_DAYS;
+  const prog = Math.min(1, days / total);
+  const goal = minEnd || addDays(s.start, MONTH_DAYS - 1);
   const acct = s.account;
   const gain = acct.equity != null ? acct.equity - s.cfg.capital : null;
   const tiles = [
@@ -47,7 +50,7 @@ function Hero({ s }: { s: Summary }) {
           <div className="mt-4">
             <div className="mb-1.5 flex items-center justify-between text-[0.75rem] text-muted">
               <span>
-                <Num>{days}</Num> מתוך <Num>{MONTH_DAYS}</Num> ימים לחודש ראשון
+                <Num>{days}</Num> מתוך <Num>{total}</Num> ימים {minEnd ? "עד הסיום המוקדם ביותר" : "לחודש ראשון"}
               </span>
               <span className="text-faint">
                 יעד: <Num>{dayFull(goal)}</Num>
@@ -98,6 +101,41 @@ function Hero({ s }: { s: Summary }) {
           </div>
         </div>
       </div>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ the alerts: trades held back for review, corrections
+
+function Alerts({ s }: { s: Summary }) {
+  const xs = s.alerts || [];
+  if (!xs.length) return null;
+  const open = xs.filter((a) => a.kind !== "corrected" && a.open);
+  const fixed = xs.filter((a) => a.kind === "corrected");
+  const num = (v: unknown) => (typeof v === "number" ? v.toFixed(2) : "–");
+  return (
+    <Card className={cn("animate-rise", open.length ? "border-warn/40" : "")}>
+      <CardHeader className="pb-2">
+        <CardTitle className="flex items-center gap-2 text-[0.95rem]">
+          <AlertTriangle className={cn("h-4 w-4", open.length ? "text-warn" : "text-muted")} />
+          התראות נתונים
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-1.5 text-[0.82rem]">
+        {open.map((a, i) => (
+          <p key={"o" + i} className="font-medium text-warn">
+            מוחזק לבדיקה: {a.strategy} <span dir="ltr">{a.symbol}</span> (<Num>{dayFull(a.day)}</Num>) – מחיר מילוי רחוק ממחיר
+            השוק באותו רגע. הטרייד לא נספר באף תוצאה עד שייבדק.
+          </p>
+        ))}
+        {fixed.map((a, i) => (
+          <p key={"c" + i} className="text-muted">
+            תוקן: {a.strategy} <span dir="ltr">{a.symbol}</span> (<Num>{dayFull(a.day)}</Num>) – מחיר הכניסה נרשם{" "}
+            <Num>{num(a.detail.entry_was)}</Num> ותוקן ל-<Num>{num(a.detail.entry)}</Num> לפי המילויים בפועל; R{" "}
+            <Num>{num(a.detail.r_was)}</Num> ← <Num>{num(a.detail.r)}</Num>.
+          </p>
+        ))}
+      </CardContent>
     </Card>
   );
 }
@@ -320,6 +358,7 @@ export default function Home({ data }: { data: AppData }) {
       <UpdatedBar s={s} className="mb-4" />
       <div className="space-y-4 sm:space-y-5">
         <Hero s={s} />
+        <Alerts s={s} />
         <CombinedChart s={s} />
         <section>
           <div className="mb-3 mt-2 flex flex-wrap items-center justify-between gap-2">

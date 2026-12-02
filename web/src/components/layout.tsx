@@ -1,9 +1,9 @@
 import * as React from "react";
-import { BarChart3, Clock, GitCompareArrows, Home, Moon, Newspaper, Sun } from "lucide-react";
+import { Archive, BarChart3, Clock, GitCompareArrows, Home, Moon, Newspaper, ScrollText, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useThemeCtx } from "@/lib/themeContext";
 import type { Route } from "@/lib/router";
-import type { Summary } from "@/lib/types";
+import type { PhasesDoc, Summary } from "@/lib/types";
 import { dayFull, weekday } from "@/lib/format";
 import { Num } from "./bits";
 
@@ -11,11 +11,13 @@ const NAV = [
   { key: "home", href: "#/", label: "בית", icon: Home },
   { key: "compare", href: "#/compare", label: "השוואה", icon: GitCompareArrows },
   { key: "updates", href: "#/updates", label: "עדכונים", icon: Newspaper },
+  { key: "rules", href: "#/rules", label: "חוקי השלב", icon: ScrollText },
 ] as const;
 
 function activeKey(r: Route): string {
   if (r.page === "compare") return "compare";
   if (r.page === "updates" || r.page === "report") return "updates";
+  if (r.page === "rules") return "rules";
   return "home";
 }
 
@@ -80,7 +82,7 @@ export function BottomNav({ route }: { route: Route }) {
       aria-label="ניווט"
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 backdrop-blur-xl md:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-md grid-cols-3">
+      <div className="mx-auto grid h-16 max-w-md grid-cols-4">
         {NAV.map((n) => {
           const on = act === n.key;
           return (
@@ -99,6 +101,57 @@ export function BottomNav({ route }: { route: Route }) {
         })}
       </div>
     </nav>
+  );
+}
+
+/** The switch between the phases of the test: each one has its own data, nothing is ever mixed. */
+export function PhaseBar({ phases, phase, onChange }: { phases: PhasesDoc; phase: string; onChange: (id: string) => void }) {
+  if (phases.phases.length < 2) return null;
+  const cur = phases.phases.find((p) => p.id === phase);
+  const archived = cur?.frozen;
+  return (
+    <div className="border-b border-border bg-surface/60">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
+        <div className="inline-flex rounded-xl border border-border bg-surface p-0.5" role="tablist" aria-label="שלב">
+          {phases.phases.map((p) => (
+            <button
+              key={p.id}
+              role="tab"
+              aria-selected={p.id === phase}
+              onClick={() => onChange(p.id)}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[0.6rem] px-3 py-1.5 text-[0.8rem] font-medium transition-all",
+                p.id === phase ? "bg-surface-2 text-foreground shadow-sm" : "text-muted hover:text-foreground",
+              )}
+            >
+              {p.frozen && <Archive className="h-3.5 w-3.5" />}
+              שלב <Num>{p.n}</Num>
+              <span className="text-[0.7rem] text-faint">{p.frozen ? "ארכיון" : "פעיל"}</span>
+            </button>
+          ))}
+        </div>
+        {cur && (
+          <span className={cn("text-[0.75rem]", archived ? "font-medium text-warn" : "text-muted")}>
+            {archived ? (
+              <>
+                ארכיון: {cur.label} · <Num>{dayFull(cur.start)}</Num> עד <Num>{dayFull(cur.end || cur.last_day || cur.start)}</Num> · נפרד
+                לגמרי מהשלב הפעיל
+              </>
+            ) : (
+              <>
+                {cur.label} · מ-<Num>{dayFull(cur.start)}</Num>
+                {cur.min_end && (
+                  <>
+                    {" "}
+                    · לפחות עד <Num>{dayFull(cur.min_end)}</Num>
+                  </>
+                )}
+              </>
+            )}
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 

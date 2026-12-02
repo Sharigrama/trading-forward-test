@@ -6,13 +6,15 @@ import { useEffect, useState } from "react";
 //   #/compare[?s=a,b,c]     compare
 //   #/updates               the feed
 //   #/updates/r/<id>        one archived report
+//   #/rules                 the phase's rules
 
 export type Route =
   | { page: "home" }
   | { page: "strategy"; name: string; tab: string }
   | { page: "compare"; picks: string[] }
   | { page: "updates" }
-  | { page: "report"; id: string };
+  | { page: "report"; id: string }
+  | { page: "rules" };
 
 export function parse(hash: string): Route {
   const h = hash.replace(/^#/, "") || "/";
@@ -23,6 +25,7 @@ export function parse(hash: string): Route {
   if (parts[0] === "compare") return { page: "compare", picks: (q.get("s") || "").split(",").filter(Boolean) };
   if (parts[0] === "updates" && parts[1] === "r" && parts[2]) return { page: "report", id: parts[2] };
   if (parts[0] === "updates") return { page: "updates" };
+  if (parts[0] === "rules") return { page: "rules" };
   return { page: "home" };
 }
 
