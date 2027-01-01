@@ -62,12 +62,15 @@ export function PctLineChart({
   series,
   height = 260,
   unit = "pct",
+  mark,
 }: {
   dates: string[];
   series: SeriesDef[];
   height?: number;
   unit?: "pct" | "usd";
+  mark?: string; // a dated fix: a vertical line at its first session
 }) {
+  const markAt = mark ? dates.find((d) => d >= mark) : undefined;
   const vars = useThemeVars();
   const data = React.useMemo(
     () => dates.map((d, i) => Object.fromEntries([["d", d], ...series.map((s) => [s.key, s.values[i] ?? null])])),
@@ -82,6 +85,7 @@ export function PctLineChart({
           <XAxis dataKey="d" tickFormatter={dayShort} tickLine={false} axisLine={false} minTickGap={18} tickMargin={8} />
           <YAxis orientation="right" tickFormatter={fmt} tickLine={false} axisLine={false} width={unit === "pct" ? 48 : 56} tickCount={5} />
           <ReferenceLine y={0} stroke={vars.axis} strokeWidth={1} />
+          {markAt && <ReferenceLine x={markAt} stroke={vars.warn || vars.muted} strokeDasharray="3 3" label={{ value: "תיקון", fill: vars.muted, fontSize: 11, position: "insideTopLeft" }} />}
           <Tooltip
             cursor={{ stroke: vars.muted, strokeWidth: 1, strokeDasharray: "3 3" }}
             content={(p) => <ChartTooltip {...(p as object)} series={series} unit={unit} />}

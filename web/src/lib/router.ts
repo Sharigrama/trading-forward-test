@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 
 // A tiny hash router: GitHub Pages serves one index.html, so every route lives after the '#'.
-//   #/                      home
+//   #/                      home: the bot's state, all the stages
+//   #/phase                 the chosen stage and its strategies
+//   #/health[/<day>]        the health report
+//   #/decisions[/<id>]      what waits for the user's decision
+//   #/settings              notifications and installation
+//   #/pair/<code>           the QR code of the computer (kept, then out of the address)
 //   #/s/<name>[/<tab>]      a strategy
 //   #/compare[?s=a,b,c]     compare
 //   #/updates               the feed
@@ -10,6 +15,11 @@ import { useEffect, useState } from "react";
 
 export type Route =
   | { page: "home" }
+  | { page: "phase" }
+  | { page: "health"; day: string | null }
+  | { page: "decisions"; id: string | null }
+  | { page: "settings" }
+  | { page: "pair"; code: string }
   | { page: "strategy"; name: string; tab: string }
   | { page: "compare"; picks: string[] }
   | { page: "updates" }
@@ -26,6 +36,11 @@ export function parse(hash: string): Route {
   if (parts[0] === "updates" && parts[1] === "r" && parts[2]) return { page: "report", id: parts[2] };
   if (parts[0] === "updates") return { page: "updates" };
   if (parts[0] === "rules") return { page: "rules" };
+  if (parts[0] === "phase") return { page: "phase" };
+  if (parts[0] === "health") return { page: "health", day: parts[1] || null };
+  if (parts[0] === "decisions") return { page: "decisions", id: parts[1] ? decodeURIComponent(parts[1]) : null };
+  if (parts[0] === "settings") return { page: "settings" };
+  if (parts[0] === "pair" && parts[1]) return { page: "pair", code: parts[1] };
   return { page: "home" };
 }
 

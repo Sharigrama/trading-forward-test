@@ -9,7 +9,7 @@ const Drawdown = React.lazy(() => Charts().then((m) => ({ default: m.DrawdownCha
 
 export type { SeriesDef };
 
-export function PctLineChart(p: { dates: string[]; series: SeriesDef[]; height?: number; unit?: "pct" | "usd" }) {
+export function PctLineChart(p: { dates: string[]; series: SeriesDef[]; height?: number; unit?: "pct" | "usd"; mark?: string }) {
   return (
     <React.Suspense fallback={<Skeleton className="w-full" style={{ height: p.height ?? 260 } as React.CSSProperties} />}>
       <PctLine {...p} />

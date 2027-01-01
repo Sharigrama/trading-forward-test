@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { FeedItem, PhasesDoc, ReportIndex, RulesDoc, SiteConfig, StrategyDoc, Summary } from "./types";
+import type { FeedItem, HealthDay, PhasesDoc, ReportIndex, RulesDoc, SiteConfig, StatusDoc, StrategyDoc, Summary } from "./types";
 import { iso } from "./format";
 
 // The data files are pushed by the engine after every session. summary.json is always re-validated (no-cache);
@@ -15,6 +15,28 @@ export function setPhase(id: string) {
   version = "";
 }
 
+/** The worker answered from its saved copy (no internet, or a very slow one). */
+export let offline = false;
+
+/** Forget what was read: the next reads go to the network (the app came back to the front). */
+export function forget() {
+  cache.clear();
+}
+
+export const loadStatus = () => load<StatusDoc>("data/status.json", true);
+export const loadHealth = (day: string) => load<HealthDay>(`data/health/${day}.json`, true);
+export const loadHealthIndex = () => load<{ days: { day: string; status: "ok" | "fault"; faults: number }[] }>("data/health/index.json", true);
+
+/** Every strategy of the running stages into the worker's copy, so that all of it opens without internet. */
+export function saveForOffline(ph: PhasesDoc) {
+  if (!navigator.serviceWorker?.controller) return;
+  for (const p of ph.phases.filter((x) => x.active))
+    fetch(`data/${p.id}/summary.json`)
+      .then((r) => r.json())
+      .then((s: Summary) => Promise.all([...s.rows.map((r) => `s/${r.name}`), "feed", "reports", "rules"].map((f) => fetch(`data/${p.id}/${f}.json`))))
+      .catch(() => {});
+}
+
 export const loadPhases = () => load<PhasesDoc>("data/phases.json", true);
 
 function load<T>(path: string, fresh = false): Promise<T> {
@@ -23,6 +45,7 @@ function load<T>(path: string, fresh = false): Promise<T> {
   if (!cache.has(key)) {
     const p = fetch(url, { cache: fresh ? "no-cache" : "default" }).then((r) => {
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
+      if (path === "data/status.json") offline = r.headers.get("X-Saved") === "1";
       return r.json();
     });
     p.catch(() => cache.delete(key));

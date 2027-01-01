@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Archive, BarChart3, Clock, GitCompareArrows, Home, Moon, Newspaper, ScrollText, Sun } from "lucide-react";
+import { Archive, Clock, GitCompareArrows, Home, Layers, Moon, Newspaper, ScrollText, Settings, Sun, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useThemeCtx } from "@/lib/themeContext";
 import type { Route } from "@/lib/router";
@@ -9,15 +9,17 @@ import { Num } from "./bits";
 
 const NAV = [
   { key: "home", href: "#/", label: "בית", icon: Home },
+  { key: "phase", href: "#/phase", label: "אסטרטגיות", icon: Layers },
   { key: "compare", href: "#/compare", label: "השוואה", icon: GitCompareArrows },
   { key: "updates", href: "#/updates", label: "עדכונים", icon: Newspaper },
-  { key: "rules", href: "#/rules", label: "חוקי השלב", icon: ScrollText },
+  { key: "settings", href: "#/settings", label: "הגדרות", icon: Settings },
 ] as const;
 
 function activeKey(r: Route): string {
   if (r.page === "compare") return "compare";
   if (r.page === "updates" || r.page === "report") return "updates";
-  if (r.page === "rules") return "rules";
+  if (r.page === "rules" || r.page === "phase" || r.page === "strategy") return "phase";
+  if (r.page === "settings" || r.page === "pair") return "settings";
   return "home";
 }
 
@@ -38,15 +40,13 @@ function ThemeButton() {
 export function Header({ route }: { route: Route }) {
   const act = activeKey(route);
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
+    <header className="pt-safe sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
         <a href="#/" className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.65rem] bg-gradient-to-br from-primary to-[var(--s3)] text-white shadow-sm">
-            <BarChart3 className="h-[1.05rem] w-[1.05rem]" strokeWidth={2.4} />
-          </span>
+          <img src="./icon-192.png" alt="" className="h-8 w-8 shrink-0" />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[0.95rem] font-bold">בדיקה קדימה</span>
-            <span className="block truncate text-[0.68rem] text-faint">23 אסטרטגיות · חשבון דמו</span>
+            <span className="block truncate text-[0.95rem] font-bold">בוט המסחר</span>
+            <span className="block truncate text-[0.68rem] text-faint">חשבונות דמו בלבד</span>
           </span>
         </a>
         <nav className="hidden items-center gap-1 md:flex" aria-label="ניווט ראשי">
@@ -75,6 +75,18 @@ export function Header({ route }: { route: Route }) {
   );
 }
 
+/** No internet: what is on the screen is the last copy, and when it was made. */
+export function OfflineBar({ updated }: { updated: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 border-b border-warn/30 bg-warn-soft px-4 py-2 text-[0.82rem] font-medium text-warn">
+      <WifiOff className="h-4 w-4" />
+      <span>
+        אין אינטרנט. הנתונים מ-<Num>{`${updated.slice(8, 10)}.${updated.slice(5, 7)} ${updated.slice(11, 16)}`}</Num>
+      </span>
+    </div>
+  );
+}
+
 export function BottomNav({ route }: { route: Route }) {
   const act = activeKey(route);
   return (
@@ -82,7 +94,7 @@ export function BottomNav({ route }: { route: Route }) {
       aria-label="ניווט"
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 backdrop-blur-xl md:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-md grid-cols-4">
+      <div className="mx-auto grid h-16 max-w-md grid-cols-5">
         {NAV.map((n) => {
           const on = act === n.key;
           return (
@@ -95,7 +107,7 @@ export function BottomNav({ route }: { route: Route }) {
               >
                 <n.icon className="h-[1.2rem] w-[1.2rem]" strokeWidth={on ? 2.4 : 2} />
               </span>
-              <span className={cn("text-[0.7rem] font-medium", on ? "text-foreground" : "text-faint")}>{n.label}</span>
+              <span className={cn("text-[0.68rem] font-medium", on ? "text-foreground" : "text-faint")}>{n.label}</span>
             </a>
           );
         })}
@@ -112,7 +124,7 @@ export function PhaseBar({ phases, phase, onChange }: { phases: PhasesDoc; phase
   return (
     <div className="border-b border-border bg-surface/60">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
-        <div className="inline-flex rounded-xl border border-border bg-surface p-0.5" role="tablist" aria-label="שלב">
+        <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-xl border border-border bg-surface p-0.5" role="tablist" aria-label="שלב">
           {phases.phases.map((p) => (
             <button
               key={p.id}
@@ -125,13 +137,17 @@ export function PhaseBar({ phases, phase, onChange }: { phases: PhasesDoc; phase
               )}
             >
               {p.frozen && <Archive className="h-3.5 w-3.5" />}
-              שלב <Num>{p.n}</Num>
-              <span className="text-[0.7rem] text-faint">{p.frozen ? "ארכיון" : "פעיל"}</span>
+              {(p.name || `שלב ${p.n}`).replace(" (ארכיון)", "")}
+              {p.frozen && <span className="text-[0.7rem] text-faint">ארכיון</span>}
             </button>
           ))}
         </div>
+        <a href="#/rules" className="ms-auto inline-flex items-center gap-1 text-[0.8rem] font-medium text-primary">
+          <ScrollText className="h-3.5 w-3.5" />
+          חוקי השלב
+        </a>
         {cur && (
-          <span className={cn("text-[0.75rem]", archived ? "font-medium text-warn" : "text-muted")}>
+          <span className={cn("basis-full text-[0.75rem] sm:order-none sm:basis-auto", archived ? "font-medium text-warn" : "text-muted")}>
             {archived ? (
               <>
                 ארכיון: {cur.label} · <Num>{dayFull(cur.start)}</Num> עד <Num>{dayFull(cur.end || cur.last_day || cur.start)}</Num> · נפרד

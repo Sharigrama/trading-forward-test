@@ -81,6 +81,21 @@ export interface Summary {
   phase?: PhaseMeta;
   alerts?: Alert[];
   earnings?: EarningsStatus | null;
+  fixes?: Fix[];
+  split?: Split | null;
+}
+
+/** A dated correction of the bot: the results before and after it are shown apart. */
+export interface Fix {
+  date: string;
+  title: string;
+  items: string[];
+  touched: boolean | null;
+}
+export interface Split {
+  date: string;
+  before: Agg;
+  after: Agg;
 }
 
 /** One phase of the forward test (data/phases.json; each phase has its own data/<id>/ folder). */
@@ -95,6 +110,58 @@ export interface PhaseMeta {
   n_days?: number;
   last_day?: string;
   ret_pct?: number;
+  name?: string;
+  active?: boolean;
+  account_pct?: number | null;
+  spy_pct?: number | null;
+  n_strategies?: number;
+  trades?: number;
+  curve?: { dates: string[]; account: (number | null)[]; SPY: (number | null)[] };
+}
+
+// ------------------------------------------------------------------ data/status.json (site_status.py)
+export interface Finding {
+  code: string;
+  title: string;
+  text: string;
+}
+export interface StageState {
+  id: string;
+  name: string;
+  day: string;
+  status: "ok" | "fault";
+  result: { usd: number | null; pct: number | null; closed: number; closed_usd: number } | null;
+  faults: Finding[];
+  infos: Finding[];
+  live?: Finding[];
+  new?: boolean;
+}
+export interface Decision {
+  id: string;
+  title: string;
+  why: string;
+  options: string[];
+  recommend: string;
+  stage: string | null;
+  urgent: boolean;
+  since: string;
+}
+export interface StatusDoc {
+  date: string;
+  updated: string;
+  updated_utc: string;
+  status: "ok" | "fault";
+  headline: string;
+  complete: boolean;
+  stages: StageState[];
+  spy_pct: number | null;
+  decisions: Decision[];
+  live: { day: string | null };
+  sessions: { day: string; open_utc: string; close_utc: string; due_utc: string; alive_by_utc: string }[];
+}
+export interface HealthDay {
+  day: string;
+  stages: { stage: string; name: string; status: "ok" | "fault"; faults: Finding[]; infos: Finding[]; result: StageState["result"] }[];
 }
 
 export interface PhasesDoc {
@@ -258,6 +325,8 @@ export interface StrategyDoc {
   weeks: { week: string; pnl: number; pct: number; n: number }[];
   open: OpenPos[];
   trades: Trade[];
+  fixes?: Fix[];
+  split?: Split | null;
 }
 
 export interface FeedStrat {
@@ -305,4 +374,5 @@ export interface ReportIndex {
 
 export interface SiteConfig {
   status_badges: boolean;
+  push_key?: string;
 }

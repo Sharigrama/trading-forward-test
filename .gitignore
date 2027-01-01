@@ -20,3 +20,5 @@ desktop.ini
 web/node_modules/
 web/dist/
 web/*.tsbuildinfo
+.github/watch/node_modules/
+.github/watch/sent.json

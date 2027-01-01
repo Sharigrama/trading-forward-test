@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApproxBadge, Delta, InfoTip, KindBadge, MoneyPct, Num, SampleN, Segmented, StatusBadge } from "@/components/bits";
 import { Page, UpdatedBar } from "@/components/layout";
 import { PctLineChart, type SeriesDef } from "@/components/lazy";
+import { FixCard } from "@/components/fixes";
 import { Sparkline } from "@/components/spark";
 import { addDays, dayFull, daysBetween, money, moneyPlain, pct } from "@/lib/format";
 import { gloss } from "@/lib/glossary";
@@ -396,6 +397,7 @@ export default function Home({ data }: { data: AppData }) {
         <Alerts s={s} />
         <EarningsNote s={s} />
         <CombinedChart s={s} />
+        <FixCard fixes={s.fixes} split={s.split} />
         <section>
           <div className="mb-3 mt-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-bold">

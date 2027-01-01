@@ -25,6 +25,7 @@ import { ApproxBadge, Delta, Empty, InfoTip, KindBadge, MoneyPct, Num, SampleN, 
 import { Page, UpdatedBar } from "@/components/layout";
 import { CountBars, DivergingBars, Heatmap } from "@/components/bars";
 import { DrawdownChart, PctLineChart, type SeriesDef } from "@/components/lazy";
+import { FixCard } from "@/components/fixes";
 import { CapBar, Metric, WinSplit } from "@/components/metrics";
 import { TradesView } from "@/components/trades";
 import { loadStrategy, useAsync } from "@/lib/data";
@@ -215,7 +216,7 @@ function Perf({ doc, s }: { doc: StrategyDoc; s: Summary }) {
               </span>
             ))}
           </div>
-          <PctLineChart dates={doc.curve.dates} series={series} height={250} unit={unit} />
+          <PctLineChart dates={doc.curve.dates} series={series} height={250} unit={unit} mark={doc.split?.date} />
           {unit === "usd" && <p className="mt-1 text-[0.7rem] text-faint">SPY ו-QQQ בדולרים: אותה תשואה על התקציב של האסטרטגיה.</p>}
         </CardContent>
       </Card>
@@ -232,6 +233,8 @@ function Perf({ doc, s }: { doc: StrategyDoc; s: Summary }) {
           <DrawdownChart dates={doc.curve.dates} values={doc.curve.dd_pct} />
         </CardContent>
       </Card>
+
+      <FixCard fixes={doc.fixes} split={doc.split} />
 
       <div>
         <SectionTitle n={n}>מדדי מפתח</SectionTitle>
@@ -570,7 +573,7 @@ export default function StrategyPage({ data, name, tab }: { data: AppData; name:
     return (
       <Page>
         <Empty>
-          לא מצאתי את האסטרטגיה. <a href="#/" className="text-primary">חזרה לדף הבית</a>
+          לא מצאתי את האסטרטגיה. <a href="#/phase" className="text-primary">חזרה לכל האסטרטגיות</a>
         </Empty>
       </Page>
     );
@@ -583,7 +586,7 @@ export default function StrategyPage({ data, name, tab }: { data: AppData; name:
       <UpdatedBar s={s} className="mb-3" />
       {/* strategy switcher */}
       <div className="mb-3 flex items-center justify-between gap-2">
-        <a href="#/" className="inline-flex items-center gap-1 text-[0.8rem] text-muted hover:text-foreground">
+        <a href="#/phase" className="inline-flex items-center gap-1 text-[0.8rem] text-muted hover:text-foreground">
           <ChevronRight className="h-4 w-4" />
           כל האסטרטגיות
         </a>

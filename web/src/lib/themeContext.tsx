@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useCssVars, useTheme, type Theme } from "./theme";
 
-const VARS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "bench-spy", "bench-qqq", "gain", "loss", "muted", "axis", "surface", "foreground", "primary"];
+const VARS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "bench-spy", "bench-qqq", "gain", "loss", "muted", "axis", "surface", "foreground", "primary", "warn"];
 
 interface Ctx {
   theme: Theme;
