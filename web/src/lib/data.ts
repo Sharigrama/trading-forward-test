@@ -29,7 +29,14 @@ export const loadHealthIndex = () => load<{ days: { day: string; status: "ok" | 
 
 /** Every strategy of the running stages into the worker's copy, so that all of it opens without internet. */
 export function saveForOffline(ph: PhasesDoc) {
-  if (!navigator.serviceWorker?.controller) return;
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  if (!sw.controller) {
+    // the first visit: the worker takes over only now, after the page already read its data without it
+    sw.addEventListener("controllerchange", () => saveForOffline(ph), { once: true });
+    return;
+  }
+  for (const f of ["data/status.json", "data/phases.json", "data/health/index.json", "config.json"]) fetch(f).catch(() => {});
   for (const p of ph.phases.filter((x) => x.active))
     fetch(`data/${p.id}/summary.json`)
       .then((r) => r.json())
